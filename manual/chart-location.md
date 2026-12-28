@@ -65,8 +65,10 @@ policy belong to the framework.
 Resolution does not allocate missing intermediate pointers and can fail when a
 path is inaccessible. The location and model do not retain the instance, while
 the resolved handle refers to its live storage. The framework owns the usual
-Go lifetime and synchronization considerations. Location resolution is not a
-live traversal of the Chart; navigation continues to operate on populated Legend
-tokens.
+Go lifetime and synchronization considerations. Location resolution resolves a
+single token at a time; when a framework wants to walk a populated Legend
+alongside a live Chart with typed narrowing and fail-fast errors, use
+[live exploration](live-exploration.md).
 
-[Previous: Navigate a populated Legend](navigation.md) · [Contents](readme.md)
+[Previous: Navigate a populated Legend](navigation.md) · [Contents](readme.md) ·
+[Next: Explore a live Chart](live-exploration.md)

@@ -31,6 +31,11 @@ tasks:
     cmds:
       - GOWORK=off go run -mod=readonly ./live-field
 
+  explore:
+    desc: Explore a live Chart with typed narrowing
+    cmds:
+      - GOWORK=off go run -mod=readonly ./explore
+
   catalog:
     desc: Preview and read an in-memory workspace catalog
     cmds:

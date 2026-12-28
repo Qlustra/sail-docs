@@ -30,5 +30,6 @@ tasks disable Go workspace overrides so they use the pinned release.
 | [List nested declarations with inherited context](survey/readme.md) | `go run ./survey` |
 | [Find the sole complete route through ambiguous siblings](course/readme.md) | `go run ./course` |
 | [Update one field in a live Chart](live-field/readme.md) | `go run ./live-field` |
+| [Explore a live Chart with typed narrowing](explore/readme.md) | `go run ./explore` |
 | [Preview and read an in-memory workspace catalog](catalog/readme.md) | `go run ./catalog` |
 | [Describe a recursive command tree and render separate frames](command-frames/readme.md) | `go run ./command-frames` |
