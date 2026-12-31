@@ -7,6 +7,7 @@ import (
 	"github.com/qlustra/intel/rules/typerule"
 	"github.com/qlustra/sail"
 	"github.com/qlustra/sail/legend"
+	"github.com/qlustra/sail/live"
 )
 
 type Document interface{ Read() string }
@@ -111,21 +112,12 @@ func (c *Catalog) Read(workspace any, names ...string) (string, error) {
 		return "", err
 	}
 	d := route[len(route)-1].(*document)
-	location, check := d.ChartLocation()
-	if !check.OK() {
-		return "", fmt.Errorf("locate document: %s", check.Why())
+	reader, ok, err := live.ResolveField[Document](d, workspace)
+	if err != nil {
+		return "", fmt.Errorf("resolve document: %w", err)
 	}
-	field, check := location.Resolve(workspace)
-	if !check.OK() {
-		return "", fmt.Errorf("resolve document: %s", check.Why())
-	}
-	address, check := field.Address()
-	if !check.OK() {
-		return "", fmt.Errorf("address document: %s", check.Why())
-	}
-	reader, ok := address.(Document)
 	if !ok {
-		return "", fmt.Errorf("document field %T does not implement Document", address)
+		return "", fmt.Errorf("document %q does not implement Document", d.Name.Get())
 	}
 	return reader.Read(), nil
 }

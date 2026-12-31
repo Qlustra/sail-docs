@@ -5,23 +5,29 @@ instance. It gives encounter callbacks checked access to each token's
 corresponding live Chart field, supports typed narrowing on both the Legend
 marker and the live field, and stops immediately on the first error.
 
-Live selectors, boolean conditions, rules, and `Encounter` live in the
-`github.com/qlustra/sail/live` subpackage (mirroring `sail/legend`). Keeping
-them in a separate package ensures Legend-only `Survey`, `Course`, and `Next`
-selectors cannot be mixed with live `Explore` rules at compile time.
+Live selectors, boolean conditions, rules, `Encounter`, and point-wise
+`ResolveField` live in the `github.com/qlustra/sail/live` subpackage
+(mirroring `sail/legend`). Keeping them in a separate package ensures
+Legend-only `Survey`, `Course`, and `Next` selectors cannot be mixed with live
+`Explore` rules at compile time.
 
-## Choosing between Survey, Course, and Explore
+## Choosing between Survey, Course, ResolveField, and Explore
 
 | Need | Use | Takes live Chart? | Validates `T` against Legend? | Can fail fast? |
 | --- | --- | --- | --- | --- |
 | Walk populated Legend IR (metadata, help, structure) | `Survey` | No | No | No |
 | Find one or more typed routes matching a static path | `Course` | No | Yes (`Plot.Prepare`) | Returns `ErrNoRoute` / `ErrAmbiguousRoute` |
+| Resolve one already-selected `Region`/`Landmark` against a live Chart | `live.ResolveField` | Yes | No (sealed to `live.Occurrence`) | Yes (`(C, bool, error)`) |
 | Walk populated Legend alongside a live Chart instance | `Explore` | Yes | No | Yes (`(P, error)`) |
 
 `Survey` remains purely over the populated Legend with no live Chart instance
-and no error path. Reach for `Explore` when a framework would otherwise wrap
-`Survey` with manual `ChartLocation.Resolve` calls, extra live-type checks, and
-a sticky error guard.
+and no error path. Use `live.ResolveField` when you already have a specific
+populated occurrence (for instance from `Course` or `Next`) and want its typed
+live field without walking the whole tree; see
+[Find the corresponding live Chart field](chart-location.md) for its full
+contract. Reach for `Explore` when a framework would otherwise wrap `Survey`
+with manual `ChartLocation.Resolve` calls, extra live-type checks, and a
+sticky error guard.
 
 ## Core concepts
 

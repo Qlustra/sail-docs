@@ -25,7 +25,52 @@ The same location can be resolved against different instances of its recorded
 root type. Model occurrence presence, a Feature’s presence, and the contents of
 a live field are separate facts.
 
-## Resolve against an instance
+## Typed single-occurrence resolution (`live.ResolveField`)
+
+When a framework already holds a populated `Region` or `Landmark` occurrence
+(for example from [navigation](navigation.md) via `Course` or `Next`, or from a
+field on the populated Legend) and wants its live field pointer or interface
+directly, `live.ResolveField[C](marker, chart)` handles location lookup,
+resolution, addressing, and narrowing in one step:
+
+```go
+destination, ok, err := live.ResolveField[*string](job, &chart)
+if err != nil {
+    return fmt.Errorf("resolve job: %w", err)
+}
+if !ok {
+    return fmt.Errorf("job field does not satisfy *string")
+}
+*destination = "release"
+```
+
+Its `marker` parameter is a sealed `live.Occurrence` interface satisfied only
+by types embedding `legend.Region` or `legend.Landmark`. It returns three
+distinct outcomes:
+
+- **`(bound, true, nil)`** — the live field resolved cleanly and its addressable
+  slot pointer (`field.Address()`) satisfies `C`.
+- **`(zero, false, nil)`** — the live field resolved cleanly, but its slot
+  pointer does not satisfy `C`. This is not an error, so frameworks can handle
+  optional capability interfaces cleanly and format their own domain errors for
+  required ones.
+- **`(zero, false, err)`** — the marker is nil, invalid, or unpopulated; `chart`
+  is nil, not a pointer to the exact recorded Chart root type, or fails
+  resolution/addressing.
+
+Like `live.Field[C]` in [live exploration](live-exploration.md), `ResolveField`
+tests the addressable pointer to the live field slot (`field.Address()`), not a
+value copy: pass a concrete pointer type or an interface implemented by that
+pointer (a non-pointer struct type will not match). Passing `C = any` returns
+the untyped addressable slot pointer when a caller wants to check several
+independent interfaces without resolving again. `ResolveField` does not retain
+`chart`, allocate missing pointers, or copy values.
+
+## Low-level resolution (`ChartLocation.Resolve`)
+
+Drop down to `ChartLocation.Resolve` when a framework needs Intel's
+`*capture.ValueInterrogator` directly (for example to call `AsStruct()` or
+`Invoke(...)`) or already holds only a saved `*sail.ChartLocation`.
 
 `Resolve` requires a non-nil pointer directly to the exact recorded Chart root
 type. A struct value, a nil pointer, a pointer to a pointer, or a distinct
@@ -65,10 +110,10 @@ policy belong to the framework.
 Resolution does not allocate missing intermediate pointers and can fail when a
 path is inaccessible. The location and model do not retain the instance, while
 the resolved handle refers to its live storage. The framework owns the usual
-Go lifetime and synchronization considerations. Location resolution resolves a
-single token at a time; when a framework wants to walk a populated Legend
-alongside a live Chart with typed narrowing and fail-fast errors, use
-[live exploration](live-exploration.md).
+Go lifetime and synchronization considerations. Both `live.ResolveField` and
+`ChartLocation.Resolve` work on a single token at a time; when a framework
+wants to walk a populated Legend alongside a live Chart with typed narrowing
+and fail-fast errors, use [live exploration](live-exploration.md).
 
 [Previous: Navigate a populated Legend](navigation.md) · [Contents](readme.md) ·
 [Next: Explore a live Chart](live-exploration.md)

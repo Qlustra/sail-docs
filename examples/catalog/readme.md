@@ -32,8 +32,9 @@ Read guides/install: "selected workspace"
    (`catalog:"document,summary"`) **and** its type implements `Summary()`.
    `summary.Text` maps that qualifier to the required `Descriptive` barrel.
 3. `Catalog.Read` in `catalog.go` accepts separate exact path segments, selects
-   one unique route, then resolves and reads the field from the workspace
-   supplied by the caller.
+   one unique route, then resolves the matched `*document` occurrence as a live
+   `Document` via `live.ResolveField` against the workspace supplied by the
+   caller.
 4. `demonstrate` in `example.go` chooses how preview entries are displayed and
    which document to read; `main.go` handles command-line errors. The catalog
    framework owns its summary opt-in and unique-route policy, while this

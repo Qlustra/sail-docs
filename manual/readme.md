@@ -50,13 +50,13 @@ not run jobs, parse invocations, or decide what these tags mean to a user.
 | [Recognize and describe occurrences](recognize-and-describe.md) | Selecting by family and variant; reading tags, modifier presence, and typed declared values; checking a Landmark’s carrier. |
 | [Compile and populate](compile-and-populate.md) | Validate the grammar, interpret Chart declarations, and tell which phase a failure belongs to. |
 | [Navigate a populated Legend](navigation.md) | Survey encounters, take a unique immediate step, or search for complete routes. |
-| [Find the corresponding live Chart field](chart-location.md) | Keep a field’s location separate from its storage and resolve it against a live instance. |
+| [Find the corresponding live Chart field](chart-location.md) | Keep a field’s location separate from its storage and resolve an occurrence against a live instance with `live.ResolveField` or `ChartLocation.Resolve`. |
 | [Explore a live Chart](live-exploration.md) | Walk a populated Legend alongside a live Chart with typed narrowing, boolean conditions, and fail-fast errors. |
 
 Use the manual to choose and combine capabilities. Use `go doc` in your own
 module for exact signatures and call contracts in the Sail version you use;
 the [Sail API](https://pkg.go.dev/github.com/qlustra/sail),
 [Legend marker API](https://pkg.go.dev/github.com/qlustra/sail/legend), and
-[Live exploration API](https://pkg.go.dev/github.com/qlustra/sail/live) are
+[Live Chart API](https://pkg.go.dev/github.com/qlustra/sail/live) are
 reference entry points. [Runnable examples](../examples/readme.md) are optional:
 use them to try a task, not to fill in a missing precondition in the manual.
