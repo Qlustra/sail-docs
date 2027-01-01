@@ -11,5 +11,5 @@ hold the result of interpreting an application’s struct declarations.
   preconditions.
 - [Legend marker API](https://pkg.go.dev/github.com/qlustra/sail/legend) — types
   for authoring a grammar.
-- [Live Chart API](https://pkg.go.dev/github.com/qlustra/sail/live) — typed live
-  field resolution (`ResolveField`) and live exploration rules.
+- [Live Chart API](https://pkg.go.dev/github.com/qlustra/sail/live) — live
+  field resolution (`ResolveField`, `ResolveValue`) and live exploration rules.

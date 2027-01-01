@@ -25,13 +25,52 @@ The same location can be resolved against different instances of its recorded
 root type. Model occurrence presence, a Feature’s presence, and the contents of
 a live field are separate facts.
 
-## Typed single-occurrence resolution (`live.ResolveField`)
+## Static field introspection (`FieldType`, `FieldNames`, `FieldPath`)
+
+When a framework needs the static Go type or human-readable field path of an
+occurrence—for example during compile-time validation or help rendering—it does
+not need a live Chart instance or a manual reflection walk over `ChartType()`
+and `Index()`:
+
+- `location.FieldType()` returns Intel's `*capture.TypeInterrogator` for the
+  declared Chart field (preserving a terminal pointer type as-is).
+- `location.FieldNames()` returns an independent `[]string` of Go struct field
+  names from the Chart root along `Index()` (including embedding step names for
+  promoted fields).
+- `location.FieldPath()` returns `FieldNames()` joined with `"."` (for example,
+  `"Main.Branch.Files"`).
+
+```go
+location, check := job.ChartLocation()
+if !check.OK() {
+    return fmt.Errorf("locate job: %s", check.Why())
+}
+fieldType, check := location.FieldType()
+if !check.OK() {
+    return fmt.Errorf("inspect job type: %s", check.Why())
+}
+fieldPath, check := location.FieldPath()
+if !check.OK() {
+    return fmt.Errorf("inspect job path: %s", check.Why())
+}
+```
+
+All three are purely static: they never construct a Chart instance, return
+independent values safe for callers to mutate, and fail cleanly on nil or
+unpopulated locations.
+
+## Point-wise live resolution (`live.ResolveField` and `live.ResolveValue`)
 
 When a framework already holds a populated `Region` or `Landmark` occurrence
 (for example from [navigation](navigation.md) via `Course` or `Next`, or from a
-field on the populated Legend) and wants its live field pointer or interface
-directly, `live.ResolveField[C](marker, chart)` handles location lookup,
-resolution, addressing, and narrowing in one step:
+field on the populated Legend), `sail/live` provides two single-occurrence
+entry points taking the sealed `live.Occurrence` interface (satisfied only by
+types embedding `legend.Region` or `legend.Landmark`):
+
+### Narrowing to a Go type (`live.ResolveField`)
+
+Use `live.ResolveField[C](marker, chart)` when you want a specific live field
+pointer or capability interface directly:
 
 ```go
 destination, ok, err := live.ResolveField[*string](job, &chart)
@@ -44,9 +83,7 @@ if !ok {
 *destination = "release"
 ```
 
-Its `marker` parameter is a sealed `live.Occurrence` interface satisfied only
-by types embedding `legend.Region` or `legend.Landmark`. It returns three
-distinct outcomes:
+It returns three distinct outcomes:
 
 - **`(bound, true, nil)`** — the live field resolved cleanly and its addressable
   slot pointer (`field.Address()`) satisfies `C`.
@@ -66,11 +103,33 @@ the untyped addressable slot pointer when a caller wants to check several
 independent interfaces without resolving again. `ResolveField` does not retain
 `chart`, allocate missing pointers, or copy values.
 
+### Direct checked storage handle (`live.ResolveValue`)
+
+Use `live.ResolveValue(marker, chart)` when you want Intel's checked
+`*capture.ValueInterrogator` directly—the same live handle `live.Encounter.Field()`
+provides during `Explore`—for checked dynamic writes (`Set`, `SetConvertible`,
+`SetString`, `SetInt`, etc.), slice operations (`AsSlice().Clear()`,
+`AppendZero()`), or struct interrogation (`AsStruct().Invoke(...)`):
+
+```go
+field, err := live.ResolveValue(job, &chart)
+if err != nil {
+    return fmt.Errorf("resolve job: %w", err)
+}
+if check := field.SetString("release"); !check.OK() {
+    return fmt.Errorf("set job: %s", check.Why())
+}
+```
+
+`ResolveValue` validates `marker` and `chart` with the same rules as
+`ResolveField`, avoids copying a `ChartLocation` snapshot, and does not retain
+`chart` or construct/copy values.
+
 ## Low-level resolution (`ChartLocation.Resolve`)
 
-Drop down to `ChartLocation.Resolve` when a framework needs Intel's
-`*capture.ValueInterrogator` directly (for example to call `AsStruct()` or
-`Invoke(...)`) or already holds only a saved `*sail.ChartLocation`.
+Drop down to `ChartLocation.Resolve` when a framework already holds a saved
+`*sail.ChartLocation` rather than an `Occurrence`, or wants `logic.Check`
+diagnostics directly.
 
 `Resolve` requires a non-nil pointer directly to the exact recorded Chart root
 type. A struct value, a nil pointer, a pointer to a pointer, or a distinct
@@ -110,10 +169,11 @@ policy belong to the framework.
 Resolution does not allocate missing intermediate pointers and can fail when a
 path is inaccessible. The location and model do not retain the instance, while
 the resolved handle refers to its live storage. The framework owns the usual
-Go lifetime and synchronization considerations. Both `live.ResolveField` and
-`ChartLocation.Resolve` work on a single token at a time; when a framework
-wants to walk a populated Legend alongside a live Chart with typed narrowing
-and fail-fast errors, use [live exploration](live-exploration.md).
+Go lifetime and synchronization considerations. `live.ResolveField`,
+`live.ResolveValue`, and `ChartLocation.Resolve` work on a single token at a
+time; when a framework wants to walk a populated Legend alongside a live Chart
+with typed narrowing and fail-fast errors, use
+[live exploration](live-exploration.md).
 
 [Previous: Navigate a populated Legend](navigation.md) · [Contents](readme.md) ·
 [Next: Explore a live Chart](live-exploration.md)
